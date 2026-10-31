@@ -15,7 +15,7 @@ using namespace rgb::car;
 class ELMApplication : public VehicleApplication<> {
 protected:
   auto configure(Configurer& app) -> void override {
-
+    VehicleApplication::configure(app);
   }
 
 #if !RGB_NATIVE
@@ -33,7 +33,7 @@ protected:
 #endif
 
   auto update() -> void override {
-    if (static auto lastLoggedDataAt = Timestamp{}; every(Duration::Seconds(1), lastLoggedDataAt)) {
+    if (static auto lastLoggedDataAt = Timestamp{}; Every(Duration::Seconds(1), lastLoggedDataAt)) {
       vehicle.logInformation();
     }
   }

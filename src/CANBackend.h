@@ -58,7 +58,7 @@ private:
   ResponseMessage mBuffer1Message;
   tcb::span<CANEcu> mEcus;
   CANEcu mDefaultEcu{0x7DF};
-  tcb::span<CANParameter<Vehicle>> mProperties;
+  tcb::span<CANParameter<Vehicle>> mParameters;
   ClockRate mClockRate;
   BaudRate mBaudRate;
   PinNumber mPinNumber;
@@ -68,7 +68,7 @@ private:
 
 template <typename Vehicle>
 CANBackend<Vehicle>::CANBackend(PinNumber pinNumber, ClockRate clockRate, BaudRate baudRate, tcb::span<CANEcu> ecus, tcb::span<CANParameter<Vehicle>> properties) :
-  mEcus(ecus), mProperties(properties), mClockRate{clockRate}, mBaudRate{baudRate}, mPinNumber{pinNumber}, mNextParameter{0}, mConnected{false}
+  mEcus(ecus), mParameters(properties), mClockRate{clockRate}, mBaudRate{baudRate}, mPinNumber{pinNumber}, mNextParameter{0}, mConnected{false}
 {
 }
 
@@ -126,8 +126,8 @@ auto CANBackend<Vehicle>::isConnected() const -> bool {
 
 template <typename Vehicle>
 auto CANBackend<Vehicle>::nextParameter() -> CANParameter<Vehicle>& {
-  auto& parameter = mProperties[mNextParameter++];
-  if (mNextParameter >= mProperties.size()) {
+  auto& parameter = mParameters[mNextParameter++];
+  if (mNextParameter >= mParameters.size()) {
     mNextParameter = 0;
   }
   return parameter;
@@ -231,7 +231,7 @@ auto CANBackend<Vehicle>::receive(int buffer, ResponseMessage& response, Vehicle
     return true;
   }
 
-  for (auto& parameter : mProperties) {
+  for (auto& parameter : mParameters) {
     if (parameter.handles(response, pId)) {
       parameter.responseReceived(response, Clock::Now(), vehicle);
       ecuGate(parameter.message.canId).awaitingResponse = false;
@@ -288,7 +288,7 @@ template <typename Vehicle>
 auto CANBackend<Vehicle>::resetProperties() const -> void {
   auto now = Clock::Now();
   auto offset = Duration::Zero();
-  for (auto& parameter : mProperties) {
+  for (auto& parameter : mParameters) {
     auto initialTime = now - parameter.frequency + offset;
     parameter.reset(initialTime);
     offset += Duration::Milliseconds(1);
@@ -308,10 +308,15 @@ auto CANBackend<Vehicle>::logInformation() const -> void {
     "CAN ID", "PID", "Freq (ms)", "Avg Resp (ms)", "Sent", "Dropped", "Success %", "Failures", "Lag (ms)"
   );
   Serial.println("---------------------------------------------------------------------------------------------------------------------");
-  for (const auto& parameter : mProperties) {
+  for (const auto& parameter : mParameters) {
     auto successRate = parameter.metrics.sentMessages == 0
       ? 0.f
       : (100.f / parameter.metrics.sentMessages) * (parameter.metrics.sentMessages - parameter.metrics.droppedMessages);
+
+    auto lag = now.timeSince(parameter.metrics.lastReceivedAt);
+    if (lag <= parameter.frequency) {
+      lag = Duration::Zero();
+    }
 
     Serial.printf(
       "%6X | %6X | %10llu | %14llu | %8u | %8u | %8.1f%% | %8u | %10llu\n",
@@ -323,7 +328,7 @@ auto CANBackend<Vehicle>::logInformation() const -> void {
       parameter.metrics.droppedMessages,
       successRate,
       parameter.metrics.sendFailures,
-      now.timeSince(parameter.metrics.lastReceivedAt).asMilliseconds()
+      lag.asMilliseconds()
     );
   }
 }

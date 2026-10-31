@@ -22,6 +22,7 @@ public:
   virtual auto isConnected() const -> bool = 0;
   virtual auto update(Vehicle& vehicle) -> void = 0;
 };
+
 }
 
 #endif //RGBCAR_VEHICLEBACKEND_H

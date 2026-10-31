@@ -20,6 +20,7 @@ inline auto connected = false;
 class RpmApplication : public VehicleApplication<> {
 protected:
   auto configure(Configurer& app) -> void override {
+    VehicleApplication::configure(app);
     grid.setBrightness(.2f);
     app.addPixels(grid);
     app.addPixels(strip);

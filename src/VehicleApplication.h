@@ -36,9 +36,29 @@ class VehicleApplication : public UserApplication<EventVariantT>, public IVehicl
 public:
   // ReSharper disable once CppRedundantTypenameKeyword - typename is actually required
   using AnyEvent = typename UserApplication<EventVariantT>::AnyEvent;
+  // ReSharper disable once CppRedundantTypenameKeyword - typename is actually required
+  using Configurer = typename UserApplication<EventVariantT>::Configurer;
   auto publishVehicleEvent(const VehicleEvents& vehicleEvent) -> void override;
 
 protected:
+  auto configure(Configurer& app) -> void override {
+#if RGB_NATIVE
+    app.addBackgroundTask([this] {
+      controlPanel.update(vehicle);
+    });
+#else
+    app.addBackgroundTask([this] {
+      auto& backend = vehicleBackend();
+      if (!backend.isConnected()) {
+        backend.connect(vehicle);
+      }
+      else {
+        backend.update(vehicle);
+      }
+    });
+#endif
+  }
+
   using UserApplication<EventVariantT>::mEventMap;
 
   auto initialize() -> void override;
@@ -58,11 +78,6 @@ protected:
 #endif
 
 private:
-#if  RGB_ARDUINO_ESP32
-  static auto VehicleTaskStatic(void* params) -> void;
-  [[noreturn]] auto vehicleTask() -> void;
-#endif
-
 protected:
   Vehicle vehicle{};
 #if RGB_ARDUINO_ESP32
@@ -89,74 +104,15 @@ auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const Vehic
 template<typename EventVariantT, typename Vehicle>
 void VehicleApplication<EventVariantT, Vehicle>::initialize() {
   instance = this;
-  // Debug::SetBlinker(BlinkerColor::GREEN, [this] {
-  //   return vehicle.isConnected();
-  // });
-#if RGB_ARDUINO_ESP32
-  Debug::SetBlinker(BlinkerColor::YELLOW, [this] {
-    return logger.isStarted();
+  Debug::SetBlinker(BlinkerColor::GREEN, [this] {
+    return vehicle.isConnected();
   });
-  xTaskCreatePinnedToCore(VehicleTaskStatic, "vehicleReader", RGB_VEHICLE_CORE_STACK_SIZE, this, RGB_VEHICLE_CORE_PRIORITY, nullptr, 1);
-#endif
 }
 
 #if RGB_NATIVE
 template<typename EventVariantT, typename Vehicle>
 auto VehicleApplication<EventVariantT, Vehicle>::update() -> void {
   controlPanel.update(vehicle);
-}
-#endif
-
-#if RGB_ARDUINO_ESP32
-template<typename EventVariantT, typename Vehicle>
-auto VehicleApplication<EventVariantT, Vehicle>::VehicleTaskStatic(void* params) -> void {
-  static_cast<VehicleApplication*>(params)->vehicleTask();
-}
-
-// template<typename EventVariantT, typename Vehicle>
-// auto VehicleApplication<EventVariantT, Vehicle>::vehicleTask() -> void {
-//   INFO("Vehicle Reader Task Started");
-//
-//   vehicle.connect(PinNumber{RGB_VEHICLE_RX}, PinNumber{RGB_VEHICLE_TX});
-//   while (true) {
-//     if (!vehicle.isConnected()) {
-//       if (logger.isStarted()) {
-//         logger.flush();
-//       }
-//       vehicle.connect(PinNumber{RGB_VEHICLE_RX}, PinNumber{RGB_VEHICLE_TX});
-//       logger.start();
-//     }
-//     else {
-//       auto result = vehicle.update();
-//       if (logger.isStarted()) {
-//         logger.record(car::VehicleData{
-//           .lastUpdateResult = result,
-//           .rpm = vehicle.rpm(),
-//           .speed = vehicle.speed(),
-//           .coolantTemp = vehicle.coolantTemp(),
-//           .fuelLevel = vehicle.fuelLevel(),
-//           .throttlePosition = vehicle.throttlePosition(),
-//         });
-//       }
-//     }
-//
-//     vTaskDelay(pdMS_TO_TICKS(70));
-//   }
-// }
-
-template<typename EventVariantT, typename Vehicle>
-[[noreturn]] auto VehicleApplication<EventVariantT, Vehicle>::vehicleTask() -> void {
-  auto& backend = vehicleBackend();
-  INFO("Vehicle Reader Task Started");
-  while (true) {
-    if (!backend.isConnected()) {
-      backend.connect(vehicle);
-    }
-    else {
-      backend.update(vehicle);
-    }
-    vTaskDelay(1);
-  }
 }
 #endif
 

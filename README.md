@@ -52,7 +52,7 @@ protected:
 ## Vehicle Template
 
 `VehicleApplication<>` takes in as its 2nd parameter the `Vehicle` implementation that the backend writes its results to.
-This is defaulted to `VehicleImpl`, which uses atomics for the most important parameters.
+This is defaulted to `VehicleImpl`, which uses atomics for its parameters.
 If a parameter you want is not defined here, you can replace it with another class that provides the methods you need.
 
 ## Vehicle Backend
