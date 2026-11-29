@@ -88,7 +88,7 @@ auto CANParameter<Vehicle>::CoolantTemperature(Duration frequency, u8 priority) 
       return buffer[3] - 40;
     },
     .vehicleSetter = [](auto result, auto& vehicle) {
-      vehicle.setCoolantTemp(result);
+      vehicle.setCoolantTemp(CToF(static_cast<float>(result)));
     },
     .frequency = frequency,
     .priority = priority
