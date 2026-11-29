@@ -83,7 +83,7 @@ auto CANBackend<Vehicle>::connect(Vehicle& vehicle) -> bool {
   SPI::Start();
   if (!mMcp2515.getIsInitialized()) {
     mMcp2515.setSpiPins(mPinNumber.value);
-    mMcp2515.setClockFrequency(static_cast<uint32_t>(8E6));
+    mMcp2515.setClockFrequency(static_cast<uint32_t>(mClockRate));
     mMcp2515.setSpiFrequency(5e6);
     if (!mMcp2515.init(static_cast<uint32_t>(mBaudRate), true)) {
       ERROR("Failed to initialize MCP2515 with baud %lu. Code: %X", static_cast<unsigned long>(mBaudRate),
@@ -226,8 +226,8 @@ auto CANBackend<Vehicle>::receive(int buffer, ResponseMessage& response, Vehicle
   } else if (mode == 0x62) {
     pId = static_cast<u16>(response.data[2] << 8) | response.data[3];
   } else {
-    INFO("Unknown Mode");
-    log(buffer, response);
+    // INFO("Unknown Mode");
+    // log(buffer, response);
     return true;
   }
 
