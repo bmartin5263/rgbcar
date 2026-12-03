@@ -10,7 +10,6 @@
 
 #include "CANBackend.h"
 #include "MockBackend.h"
-#include "VehicleLogger.h"
 #include "VehicleEvents.h"
 #include "VehicleBackend.h"
 #include "Vehicle.h"
@@ -80,9 +79,6 @@ protected:
 private:
 protected:
   Vehicle vehicle{};
-#if RGB_ARDUINO_ESP32
-  VehicleLogger logger;
-#endif
 #if RGB_NATIVE
   VehicleControlPanel controlPanel;
 #endif
