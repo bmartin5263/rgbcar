@@ -14,8 +14,8 @@ using namespace rgb::car;
 
 class ELMApplication : public VehicleApplication<> {
 protected:
-  auto configure(Configurer& app) -> void override {
-    VehicleApplication::configure(app);
+  auto configureVehicleApp(Configurer& app) -> bool override {
+    return true;
   }
 
 #if !RGB_NATIVE

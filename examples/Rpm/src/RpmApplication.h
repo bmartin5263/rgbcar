@@ -8,7 +8,7 @@
 #include "LEDMatrix.h"
 #include "LEDStrip.h"
 #include "VehicleApplication.h"
-#include "MockBackend.h"
+#include "MCP2515Driver.h"
 
 using namespace rgb;
 using namespace rgb::car;
@@ -19,8 +19,7 @@ inline auto connected = false;
 
 class RpmApplication : public VehicleApplication<> {
 protected:
-  auto configure(Configurer& app) -> void override {
-    VehicleApplication::configure(app);
+  auto configureVehicleApp(Configurer& app) -> bool override {
     grid.setBrightness(.2f);
     app.addPixels(grid);
     app.addPixels(strip);
@@ -31,6 +30,8 @@ protected:
     app.on<VehicleDisconnected>([](auto&) {
       connected = false;
     });
+
+    return true;
   }
 
 #if !RGB_NATIVE
@@ -41,7 +42,8 @@ protected:
     static auto parameters = std::array {
       CANParameter<>::Rpm()
     };
-    static auto backend = CANBackend<>{PinNumber{A0}, ClockRate::MHZ_8, BaudRate::BAUD_500, ecus, parameters};
+    static auto driver = MCP2515Driver{PinNumber{A0}, ClockRate::MHZ_8};
+    static auto backend = CANBackend<>{driver, BaudRate::BAUD_500, ecus, parameters};
     return backend;
   }
 #endif

@@ -48,25 +48,7 @@ protected:
   VehicleControlPanel controlPanel;
 #endif
 
-
-  auto configure(Configurer& app) -> void override {
-    instance = this;
-#if RGB_NATIVE
-    app.addBackgroundTask([this] {
-      controlPanel.update(vehicle);
-    });
-#else
-    app.addBackgroundTask([this] {
-      auto& backend = vehicleBackend();
-      if (!backend.isConnected()) {
-        backend.connect(vehicle);
-      }
-      else {
-        backend.update(vehicle);
-      }
-    });
-#endif
-  }
+  virtual auto configureVehicleApp(Configurer& app) -> bool = 0;
 
   auto initialize() -> void override;
 
@@ -82,6 +64,31 @@ protected:
 #else
   virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& = 0;
 #endif
+
+private:
+  auto configure(Configurer& app) -> void final {
+    instance = this;
+
+    auto autoAddVehicleTask = configureVehicleApp(app);
+#if RGB_NATIVE
+    app.addBackgroundTask([this] {
+      controlPanel.update(vehicle);
+    });
+#else
+    if (autoAddVehicleTask) {
+      app.addBackgroundTask([this] {
+      auto& backend = vehicleBackend();
+      if (!backend.isConnected()) {
+        backend.connect(vehicle);
+      }
+      else {
+        backend.update(vehicle);
+      }
+    });
+    }
+#endif
+  }
+
 };
 
 template<typename EventVariantT, typename Vehicle>
