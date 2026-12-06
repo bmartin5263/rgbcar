@@ -10,7 +10,8 @@
 
 #include "CANBackend.h"
 #include "Every.h"
-#include "IVehicleApplication.h"
+#include "MCP2515Driver.h"
+#include "TwaiDriver.h"
 #include "VehicleApplication.h"
 
 using namespace rgb;
@@ -175,7 +176,9 @@ protected:
         .priority = 2
       },
     };
-    static auto backend = CANBackend<MyVehicle>{PinNumber{D11}, ClockRate::MHZ_8, BaudRate::BAUD_500, ecus, parameters};
+    // static auto driver = MCP2515Driver{PinNumber{D11}, ClockRate::MHZ_8};
+    static auto driver = TwaiDriver{PinNumber{D11}, PinNumber{D12}};
+    static auto backend = CANBackend<MyVehicle>{driver, BaudRate::BAUD_500, ecus, parameters};
     return backend;
   }
 #endif

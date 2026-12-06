@@ -16,12 +16,11 @@ public:
   auto isConnected() const -> bool override;
   auto update(Vehicle& vehicle) -> void override;
 
+  MockBackend() = default;
   MockBackend(const MockBackend& rhs) = delete;
   MockBackend(MockBackend&& rhs) noexcept = delete;
   MockBackend& operator=(const MockBackend& rhs) = delete;
   MockBackend& operator=(MockBackend&& rhs) noexcept = delete;
-private:
-  MockBackend() = default;
   ~MockBackend() override = default;
 };
 

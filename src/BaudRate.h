@@ -9,6 +9,7 @@
 
 namespace rgb::car {
 enum class BaudRate : u32 {
+  BAUD_100 = static_cast<u32>(100E3),
   BAUD_125 = static_cast<u32>(125E3),
   BAUD_250 = static_cast<u32>(250E3),
   BAUD_500 = static_cast<u32>(500E3)

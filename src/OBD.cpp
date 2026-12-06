@@ -10,6 +10,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "OBD.h"
+#include "PID.h"
 
 //#define DEBUG Serial
 
@@ -108,79 +109,79 @@ void COBD::write(const char* s)
 int COBD::normalizeData(byte pid, char* data)
 {
   int result;
-  switch (pid) {
-    case PID_RPM:
-    case PID_EVAP_SYS_VAPOR_PRESSURE: // kPa
+  switch (static_cast<PID>(pid)) {
+    case PID::RPM:
+    case PID::EVAP_SYS_VAPOR_PRESSURE: // kPa
       result = getLargeValue(data) >> 2;
       break;
-    case PID_FUEL_PRESSURE: // kPa
+    case PID::FUEL_PRESSURE: // kPa
       result = getSmallValue(data) * 3;
       break;
-    case PID_COOLANT_TEMP:
-    case PID_INTAKE_TEMP:
-    case PID_AMBIENT_TEMP:
-    case PID_ENGINE_OIL_TEMP:
+    case PID::COOLANT_TEMP:
+    case PID::INTAKE_TEMP:
+    case PID::AMBIENT_TEMP:
+    case PID::ENGINE_OIL_TEMP:
       result = getTemperatureValue(data);
       break;
-    case PID_THROTTLE:
-    case PID_COMMANDED_EGR:
-    case PID_COMMANDED_EVAPORATIVE_PURGE:
-    case PID_FUEL_LEVEL:
-    case PID_RELATIVE_THROTTLE_POS:
-    case PID_ABSOLUTE_THROTTLE_POS_B:
-    case PID_ABSOLUTE_THROTTLE_POS_C:
-    case PID_ACC_PEDAL_POS_D:
-    case PID_ACC_PEDAL_POS_E:
-    case PID_ACC_PEDAL_POS_F:
-    case PID_COMMANDED_THROTTLE_ACTUATOR:
-    case PID_ENGINE_LOAD:
-    case PID_ABSOLUTE_ENGINE_LOAD:
-    case PID_ETHANOL_FUEL:
-    case PID_HYBRID_BATTERY_PERCENTAGE:
+    case PID::THROTTLE:
+    case PID::COMMANDED_EGR:
+    case PID::COMMANDED_EVAPORATIVE_PURGE:
+    case PID::FUEL_LEVEL:
+    case PID::RELATIVE_THROTTLE_POS:
+    case PID::ABSOLUTE_THROTTLE_POS_B:
+    case PID::ABSOLUTE_THROTTLE_POS_C:
+    case PID::ACC_PEDAL_POS_D:
+    case PID::ACC_PEDAL_POS_E:
+    case PID::ACC_PEDAL_POS_F:
+    case PID::COMMANDED_THROTTLE_ACTUATOR:
+    case PID::ENGINE_LOAD:
+    case PID::ABSOLUTE_ENGINE_LOAD:
+    case PID::ETHANOL_FUEL:
+    case PID::HYBRID_BATTERY_PERCENTAGE:
       result = getPercentageValue(data);
       break;
-    case PID_MAF_FLOW: // grams/sec
+    case PID::MAF_FLOW: // grams/sec
       result = getLargeValue(data) / 100;
       break;
-    case PID_TIMING_ADVANCE:
+    case PID::TIMING_ADVANCE:
       result = (int)(getSmallValue(data) / 2) - 64;
       break;
-    case PID_DISTANCE: // km
-    case PID_DISTANCE_WITH_MIL: // km
-    case PID_TIME_WITH_MIL: // minute
-    case PID_TIME_SINCE_CODES_CLEARED: // minute
-    case PID_RUNTIME: // second
-    case PID_FUEL_RAIL_PRESSURE: // kPa
-    case PID_ENGINE_REF_TORQUE: // Nm
+    case PID::DISTANCE: // km
+    case PID::DISTANCE_WITH_MIL: // km
+    case PID::TIME_WITH_MIL: // minute
+    case PID::TIME_SINCE_CODES_CLEARED: // minute
+    case PID::RUNTIME: // second
+    case PID::FUEL_RAIL_PRESSURE: // kPa
+    case PID::ENGINE_REF_TORQUE: // Nm
       result = getLargeValue(data);
       break;
-    case PID_CONTROL_MODULE_VOLTAGE: // V
+    case PID::CONTROL_MODULE_VOLTAGE: // V
       result = getLargeValue(data) / 1000;
       break;
-    case PID_ENGINE_FUEL_RATE: // L/h
+    case PID::ENGINE_FUEL_RATE: // L/h
       result = getLargeValue(data) / 20;
       break;
-    case PID_ENGINE_TORQUE_DEMANDED: // %
-    case PID_ENGINE_TORQUE_PERCENTAGE: // %
+    case PID::ENGINE_TORQUE_DEMANDED: // %
+    case PID::ENGINE_TORQUE_PERCENTAGE: // %
       result = (int)getSmallValue(data) - 125;
       break;
-    case PID_SHORT_TERM_FUEL_TRIM_1:
-    case PID_LONG_TERM_FUEL_TRIM_1:
-    case PID_SHORT_TERM_FUEL_TRIM_2:
-    case PID_LONG_TERM_FUEL_TRIM_2:
-    case PID_EGR_ERROR:
+    case PID::SHORT_TERM_FUEL_TRIM_1:
+    case PID::LONG_TERM_FUEL_TRIM_1:
+    case PID::SHORT_TERM_FUEL_TRIM_2:
+    case PID::LONG_TERM_FUEL_TRIM_2:
+    case PID::EGR_ERROR:
       result = ((int)getSmallValue(data) - 128) * 100 / 128;
       break;
-    case PID_FUEL_INJECTION_TIMING:
+    case PID::FUEL_INJECTION_TIMING:
       result = ((int32_t)getLargeValue(data) - 26880) / 128;
       break;
-    case PID_CATALYST_TEMP_B1S1:
-    case PID_CATALYST_TEMP_B2S1:
-    case PID_CATALYST_TEMP_B1S2:
-    case PID_CATALYST_TEMP_B2S2:
+    case PID::CATALYST_TEMP_B1S1:
+    case PID::CATALYST_TEMP_B2S1:
+    case PID::CATALYST_TEMP_B1S2:
+    case PID::CATALYST_TEMP_B2S2:
       result = getLargeValue(data) / 10 - 40;
       break;
-    case PID_AIR_FUEL_EQUIV_RATIO: // 0~200
+    case PID::AIR_FUEL_EQUIV_RATIO: // 0~200
       result = (long)getLargeValue(data) * 200 / 65536;
       break;
     default:

@@ -11,6 +11,7 @@
 
 #include "BitmapFont.h"
 #include "Util.h"
+#include "Vehicle.h"
 
 namespace rgb::car {
 
@@ -318,38 +319,38 @@ auto VehicleControlPanel::drawMultiSegmentedControl(const MultiSegmentedControl&
   }
 }
 
-auto VehicleControlPanel::syncFromVehicle(const Vehicle& vehicle) -> void {
+auto VehicleControlPanel::syncFromVehicle(const VehicleImpl& vehicle) -> void {
   mRpmSlider.value = static_cast<float>(vehicle.rpm());
   mSpeedSlider.value = static_cast<float>(ToMph(vehicle.speed()));
-  mCoolantSlider.value = vehicle.coolantTemp();
+  mCoolantSlider.value = CToF(vehicle.coolantTemp());
   mFuelSlider.value = vehicle.fuelLevel() * 100.f;
   mThrottleSlider.value = vehicle.throttlePosition() * 100.f;
 
-  mGearNumberStepper.value = vehicle.gearNumber();
-  mGearPositionSegmented.selectedIndex = static_cast<int>(vehicle.gearPosition());
-
-  mBrakeButton.value = vehicle.isBrakeApplied();
-  mOverdriveCheckbox.value = vehicle.isOverdriveActive();
-  mTCSCheckbox.value = vehicle.isTCSActive();
-  mConnectedCheckbox.value = vehicle.isConnected();
-
-  mInfoSelectSegmented.selected[0] = vehicle.isInfoButtonPressed();
-  mInfoSelectSegmented.selected[1] = vehicle.isSelectButtonPressed();
+  // mGearNumberStepper.value = vehicle.gearNumber();
+  // mGearPositionSegmented.selectedIndex = static_cast<int>(vehicle.gearPosition());
+  //
+  // mBrakeButton.value = vehicle.isBrakeApplied();
+  // mOverdriveCheckbox.value = vehicle.isOverdriveActive();
+  // mTCSCheckbox.value = vehicle.isTCSActive();
+  // mConnectedCheckbox.value = vehicle.isConnected();
+  //
+  // mInfoSelectSegmented.selected[0] = vehicle.isInfoButtonPressed();
+  // mInfoSelectSegmented.selected[1] = vehicle.isSelectButtonPressed();
 }
 
-auto VehicleControlPanel::applyToVehicle(Vehicle& vehicle) const -> void {
+auto VehicleControlPanel::applyToVehicle(VehicleImpl& vehicle) const -> void {
   vehicle.setRpm(static_cast<revs_per_minute>(mRpmSlider.value));
   vehicle.setSpeed(ToKph(static_cast<mph>(mSpeedSlider.value)));
-  vehicle.setCoolantTemp(mCoolantSlider.value);
+  vehicle.setCoolantTemp((mCoolantSlider.value - 32.f) * 5.f / 9.f);
   vehicle.setFuelLevel(mFuelSlider.value / 100.f);
   vehicle.setThrottlePosition(mThrottleSlider.value / 100.f);
 
-  vehicle.setGearNumber(static_cast<u8>(mGearNumberStepper.value));
-  vehicle.setGearPosition(static_cast<GearPosition>(mGearPositionSegmented.selectedIndex));
-
-  vehicle.setBrakeApplied(mBrakeButton.value);
-  vehicle.setOverdriveActive(mOverdriveCheckbox.value);
-  vehicle.setTCSActive(mTCSCheckbox.value);
+  // vehicle.setGearNumber(static_cast<u8>(mGearNumberStepper.value));
+  // vehicle.setGearPosition(static_cast<GearPosition>(mGearPositionSegmented.selectedIndex));
+  //
+  // vehicle.setBrakeApplied(mBrakeButton.value);
+  // vehicle.setOverdriveActive(mOverdriveCheckbox.value);
+  // vehicle.setTCSActive(mTCSCheckbox.value);
   if (mConnectedCheckbox.value) {
     vehicle.setConnected(true);
   }
@@ -357,11 +358,11 @@ auto VehicleControlPanel::applyToVehicle(Vehicle& vehicle) const -> void {
     vehicle.setConnected(false);
   }
 
-  vehicle.setInfoButtonPressed(mInfoSelectSegmented.selected[0]);
-  vehicle.setSelectButtonPressed(mInfoSelectSegmented.selected[1]);
+  // vehicle.setInfoButtonPressed(mInfoSelectSegmented.selected[0]);
+  // vehicle.setSelectButtonPressed(mInfoSelectSegmented.selected[1]);
 }
 
-auto VehicleControlPanel::update(Vehicle& vehicle) -> void {
+auto VehicleControlPanel::update(VehicleImpl& vehicle) -> void {
   ensureWindow();
   syncFromVehicle(vehicle);
   handleInput();

@@ -19,7 +19,7 @@ auto VehicleImpl::speed() const -> kph {
   return mSpeed;
 }
 
-auto VehicleImpl::coolantTemp() const -> fahrenheit {
+auto VehicleImpl::coolantTemp() const -> celsius {
   return mCoolantTemp;
 }
 
@@ -41,10 +41,10 @@ auto VehicleImpl::logInformation() const -> void {
   log::printMessage("%-22s | %s", "Parameter", "Value");
   log::printMessage("-------------------------------------");
   log::printMessage("%-22s | %d rpm", "RPM", rpm());
-  log::printMessage("%-22s | %d mph", "Speed", ToMph(speed()));
-  log::printMessage("%-22s | %.1f F", "Coolant Temp", coolantTemp());
-  log::printMessage("%-22s | %.1f%%", "Fuel Level", fuelLevel());
-  log::printMessage("%-22s | %.1f%%", "Throttle Position", throttlePosition());
+  log::printMessage("%-22s | %d mph / %d kph", "Speed", ToMph(speed()), speed());
+  log::printMessage("%-22s | %.1f F / %.1f C", "Coolant Temp", CToF(coolantTemp()), coolantTemp());
+  log::printMessage("%-22s | %.1f%%", "Fuel Level", fuelLevel() * 100.f);
+  log::printMessage("%-22s | %.1f%%", "Throttle Position", throttlePosition() * 100.f);
   log::printMessage("%-22s | %s", "Connected", BoolToString(isConnected()));
 }
 
@@ -56,7 +56,7 @@ auto VehicleImpl::setSpeed(kph value) -> void {
   mSpeed = value;
 }
 
-auto VehicleImpl::setCoolantTemp(fahrenheit value) -> void {
+auto VehicleImpl::setCoolantTemp(celsius value) -> void {
   mCoolantTemp = value;
 }
 
@@ -69,13 +69,7 @@ auto VehicleImpl::setThrottlePosition(percent value) -> void {
 }
 
 auto VehicleImpl::setConnected(bool value) -> void {
-  if (auto prev = mConnected.exchange(value); prev != value) {
-    if (value) {
-      IVehicleApplication::PublishVehicleEvent(VehicleConnected{{Clock::Now()}});
-    }
-    else {
-      IVehicleApplication::PublishVehicleEvent(VehicleDisconnected{{Clock::Now()}});
-    }
-  }
+  mConnected = value;
 }
+
 }

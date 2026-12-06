@@ -8,6 +8,7 @@
 #include <Util.h>
 
 #include "OBD.h"
+#include "PID.h"
 #include "Types.h"
 #include "Vehicle.h"
 
@@ -16,11 +17,11 @@ namespace rgb::car {
 class Vehicle;
 
 template <typename Vehicle>
-using VehicleSetter = std::function<void(u32, Vehicle&)>;
+using VehicleSetter = std::function<void(i32, Vehicle&)>;
 
 template <typename Vehicle = VehicleImpl>
 struct ELMParameter {
-  u8 pid{};
+  PID pid{};
   VehicleSetter<Vehicle> vehicleSetter{};
 
   static auto Rpm() -> ELMParameter;
@@ -34,7 +35,7 @@ struct ELMParameter {
 template <typename Vehicle>
 auto ELMParameter<Vehicle>::Rpm() -> ELMParameter {
   return ELMParameter{
-    .pid = PID_RPM,
+    .pid = PID::RPM,
     .vehicleSetter = [](auto result, auto& vehicle) {
       vehicle.setRpm(result);
     }
@@ -44,7 +45,7 @@ auto ELMParameter<Vehicle>::Rpm() -> ELMParameter {
 template <typename Vehicle>
 auto ELMParameter<Vehicle>::Speed() -> ELMParameter {
   return ELMParameter{
-    .pid = PID_SPEED,
+    .pid = PID::SPEED,
     .vehicleSetter = [](auto result, auto& vehicle) {
       vehicle.setSpeed(result);
     }
@@ -54,9 +55,9 @@ auto ELMParameter<Vehicle>::Speed() -> ELMParameter {
 template <typename Vehicle>
 auto ELMParameter<Vehicle>::CoolantTemperature() -> ELMParameter {
   return ELMParameter{
-    .pid = PID_COOLANT_TEMP,
+    .pid = PID::COOLANT_TEMP,
     .vehicleSetter = [](auto result, auto& vehicle) {
-      vehicle.setCoolantTemp(CToF(static_cast<float>(result)));
+      vehicle.setCoolantTemp(static_cast<celsius>(result));
     }
   };
 }
@@ -64,7 +65,7 @@ auto ELMParameter<Vehicle>::CoolantTemperature() -> ELMParameter {
 template <typename Vehicle>
 auto ELMParameter<Vehicle>::FuelLevel() -> ELMParameter {
   return ELMParameter{
-    .pid = PID_FUEL_LEVEL,
+    .pid = PID::FUEL_LEVEL,
     .vehicleSetter = [](auto result, auto& vehicle) {
       vehicle.setFuelLevel(static_cast<float>(result) / 100.f);
     }
@@ -74,7 +75,7 @@ auto ELMParameter<Vehicle>::FuelLevel() -> ELMParameter {
 template <typename Vehicle>
 auto ELMParameter<Vehicle>::ThrottlePosition() -> ELMParameter {
   return ELMParameter{
-    .pid = PID_THROTTLE,
+    .pid = PID::THROTTLE,
     .vehicleSetter = [](auto result, auto& vehicle) {
       vehicle.setThrottlePosition(static_cast<float>(result) / 100.f);
     }

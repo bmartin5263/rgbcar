@@ -20,7 +20,7 @@ public:
 
   auto rpm() const -> revs_per_minute;
   auto speed() const -> kph;
-  auto coolantTemp() const -> fahrenheit;
+  auto coolantTemp() const -> celsius;
   auto fuelLevel() const -> percent;
   auto throttlePosition() const -> percent;
   auto isConnected() const -> bool;
@@ -29,7 +29,7 @@ public:
 
   auto setRpm(revs_per_minute value) -> void;
   auto setSpeed(kph value) -> void;
-  auto setCoolantTemp(fahrenheit value) -> void;
+  auto setCoolantTemp(celsius value) -> void;
   auto setFuelLevel(percent value) -> void;
   auto setThrottlePosition(percent value) -> void;
   auto setConnected(bool value) -> void;
@@ -44,7 +44,7 @@ public:
 private:
   atomic<revs_per_minute> mRpm{};
   atomic<kph> mSpeed{};
-  atomic<fahrenheit> mCoolantTemp{};
+  atomic<celsius> mCoolantTemp{};
   atomic<percent> mFuelLevel{};
   atomic<percent> mThrottlePosition{};
   atomic<bool> mConnected{false};

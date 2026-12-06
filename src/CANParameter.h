@@ -12,12 +12,12 @@
 namespace rgb::car {
 
 template <typename Vehicle>
-using VehicleSetter = std::function<void(u32, Vehicle&)>;
+using VehicleSetter = std::function<void(i32, Vehicle&)>;
 
 template <typename Vehicle = VehicleImpl>
 struct CANParameter {
   CANRequestMessage message{};
-  Function<u32(const DataBuffer&)> dataMapper{};
+  Function<i32(const DataBuffer&)> dataMapper{};
   VehicleSetter<Vehicle> vehicleSetter{};
   Duration frequency{Duration::Milliseconds(200)};
   u8 priority{0};
@@ -73,7 +73,7 @@ auto CANParameter<Vehicle>::Speed(Duration frequency, u8 priority) -> CANParamet
       return buffer[3];
     },
     .vehicleSetter = [](auto result, auto& vehicle) {
-      vehicle.setSpeed(result);
+      vehicle.setSpeed(static_cast<kph>(result));
     },
     .frequency = frequency,
     .priority = priority
@@ -88,7 +88,7 @@ auto CANParameter<Vehicle>::CoolantTemperature(Duration frequency, u8 priority) 
       return buffer[3] - 40;
     },
     .vehicleSetter = [](auto result, auto& vehicle) {
-      vehicle.setCoolantTemp(CToF(static_cast<float>(result)));
+      vehicle.setCoolantTemp(static_cast<celsius>(result));
     },
     .frequency = frequency,
     .priority = priority
@@ -103,7 +103,7 @@ auto CANParameter<Vehicle>::FuelLevel(Duration frequency, u8 priority) -> CANPar
       return buffer[3];
     },
     .vehicleSetter = [](auto result, auto& vehicle) {
-      auto percent = (100 / 255.f) * result;
+      auto percent = result / 255.f;
       vehicle.setFuelLevel(percent);
     },
     .frequency = frequency,
@@ -119,7 +119,7 @@ auto CANParameter<Vehicle>::ThrottlePosition(Duration frequency, u8 priority) ->
       return buffer[3];
     },
     .vehicleSetter = [](auto result, auto& vehicle) {
-      auto percent = (100 / 255.f) * result;
+      auto percent = result / 255.f;
       vehicle.setThrottlePosition(percent);
     },
     .frequency = frequency,

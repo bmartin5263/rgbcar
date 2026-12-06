@@ -21,9 +21,17 @@ struct CANEcu {
       timeout(timeout) {
   }
 
-  [[nodiscard]] auto isAvailable(Timestamp now) const -> bool
-  {
+  [[nodiscard]] auto isAvailable(Timestamp now) const -> bool {
     return !awaitingResponse || now.timeSince(requestedAt) >= timeout;
+  }
+
+  auto messageSent(Timestamp when) -> void {
+    requestedAt = when;
+    awaitingResponse = true;
+  }
+
+  auto messageReceived() -> void {
+    awaitingResponse = false;
   }
 
   void reset() {

@@ -10,11 +10,10 @@
 #include <array>
 #include <memory>
 #include <SDL2/SDL.h>
-#include "GearPosition.h"
-#include "Vehicle.h"
 
 namespace rgb::car {
 
+class VehicleImpl;
 class VehicleControlPanel {
   constexpr static auto LABEL_COLOR = SDL_Color{200, 200, 200, 255};
   constexpr static std::size_t SLIDER_COUNT = 5;
@@ -79,7 +78,7 @@ public:
 
   // Creates the window on first call, reads mouse input, renders, and pushes
   // every control's current value into `vehicle`. Call once per frame.
-  auto update(Vehicle& vehicle) -> void;
+  auto update(VehicleImpl& vehicle) -> void;
 
 private:
 
@@ -94,8 +93,8 @@ private:
   auto initializeComponentLayout() -> void;
   auto handleInput() -> void;
   auto render() -> void;
-  auto syncFromVehicle(const Vehicle& vehicle) -> void;
-  auto applyToVehicle(Vehicle& vehicle) const -> void;
+  auto syncFromVehicle(const VehicleImpl& vehicle) -> void;
+  auto applyToVehicle(VehicleImpl& vehicle) const -> void;
   auto drawSlider(const SliderControl& slider) const -> void;
   auto drawCheckbox(const CheckboxControl& box) const -> void;
   auto drawButton(const ButtonControl& button) const -> void;

@@ -9,10 +9,14 @@
 #include <UserApplication.h>
 
 #include "CANBackend.h"
-#include "MockBackend.h"
 #include "VehicleEvents.h"
 #include "VehicleBackend.h"
 #include "Vehicle.h"
+
+#if RGB_NATIVE
+#include "MockBackend.h"
+#include "VehicleControlPanel.h"
+#endif
 
 #ifndef RGB_VEHICLE_CORE_PRIORITY
 #define RGB_VEHICLE_CORE_PRIORITY 1
@@ -22,10 +26,6 @@
 #define RGB_VEHICLE_CORE_STACK_SIZE 8192
 #endif
 
-#if RGB_NATIVE
-#include "MockBackend.h"
-#include "VehicleControlPanel.h"
-#endif
 
 namespace rgb::car {
 
@@ -37,10 +37,20 @@ public:
   using AnyEvent = typename UserApplication<EventVariantT>::AnyEvent;
   // ReSharper disable once CppRedundantTypenameKeyword - typename is actually required
   using Configurer = typename UserApplication<EventVariantT>::Configurer;
+
   auto publishVehicleEvent(const VehicleEvents& vehicleEvent) -> void override;
 
 protected:
+  using UserApplication<EventVariantT>::mEventMap;
+
+  Vehicle vehicle{};
+#if RGB_NATIVE
+  VehicleControlPanel controlPanel;
+#endif
+
+
   auto configure(Configurer& app) -> void override {
+    instance = this;
 #if RGB_NATIVE
     app.addBackgroundTask([this] {
       controlPanel.update(vehicle);
@@ -58,29 +68,19 @@ protected:
 #endif
   }
 
-  using UserApplication<EventVariantT>::mEventMap;
-
   auto initialize() -> void override;
+
 #if RGB_NATIVE
   virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& {
     static auto backend = MockBackend<Vehicle>{};
     return backend;
   }
-#else
-  virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& = 0;
-#endif
 
-#if RGB_NATIVE
   // Ticks the vehicle control panel. Subclasses overriding update()
   // must call VehicleApplication::update() themselves to keep it running.
   auto update() -> void override;
-#endif
-
-private:
-protected:
-  Vehicle vehicle{};
-#if RGB_NATIVE
-  VehicleControlPanel controlPanel;
+#else
+  virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& = 0;
 #endif
 };
 
@@ -99,7 +99,6 @@ auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const Vehic
 
 template<typename EventVariantT, typename Vehicle>
 void VehicleApplication<EventVariantT, Vehicle>::initialize() {
-  instance = this;
   Debug::SetBlinker(BlinkerColor::GREEN, [this] {
     return vehicle.isConnected();
   });
