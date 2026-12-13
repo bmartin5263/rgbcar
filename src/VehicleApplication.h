@@ -29,6 +29,11 @@
 
 namespace rgb::car {
 
+enum class VehicleTaskMode {
+  AUTO_ADD_VEHICLE_TASK,
+  MANUALLY_ADDING_VEHICLE_TASK
+};
+
 template<typename EventVariantT = VehicleEvents, typename Vehicle = VehicleImpl>
 class VehicleApplication : public UserApplication<EventVariantT>, public IVehicleApplication {
 
@@ -48,7 +53,7 @@ protected:
   VehicleControlPanel controlPanel;
 #endif
 
-  virtual auto configureVehicleApp(Configurer& app) -> bool = 0;
+  virtual auto configureVehicleApp(Configurer& app) -> VehicleTaskMode = 0;
 
   auto initialize() -> void override;
 
@@ -69,13 +74,13 @@ private:
   auto configure(Configurer& app) -> void final {
     instance = this;
 
-    auto autoAddVehicleTask = configureVehicleApp(app);
+    const auto vehicleTaskMode = configureVehicleApp(app);
 #if RGB_NATIVE
     app.addBackgroundTask([this] {
       controlPanel.update(vehicle);
     });
 #else
-    if (autoAddVehicleTask) {
+    if (vehicleTaskMode == VehicleTaskMode::AUTO_ADD_VEHICLE_TASK) {
       app.addBackgroundTask([this] {
       auto& backend = vehicleBackend();
       if (!backend.isConnected()) {
@@ -94,8 +99,8 @@ private:
 template<typename EventVariantT, typename Vehicle>
 auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const VehicleEvents& vehicleEvent) -> void {
   auto event = std::visit([](auto&& e) {
-  return AnyEvent{e};
-}, vehicleEvent);
+    return AnyEvent{e};
+  }, vehicleEvent);
   auto uid = vehicleEvent.index();
   if (auto it = mEventMap.find(uid); it != mEventMap.end()) {
     for (auto& handler : it->second) {

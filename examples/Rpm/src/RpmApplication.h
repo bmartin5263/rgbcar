@@ -19,7 +19,7 @@ inline auto connected = false;
 
 class RpmApplication : public VehicleApplication<> {
 protected:
-  auto configureVehicleApp(Configurer& app) -> bool override {
+  auto configureVehicleApp(Configurer& app) -> VehicleTaskMode override {
     grid.setBrightness(.2f);
     app.addPixels(grid);
     app.addPixels(strip);
@@ -31,7 +31,7 @@ protected:
       connected = false;
     });
 
-    return true;
+    return VehicleTaskMode::AUTO_ADD_VEHICLE_TASK;
   }
 
 #if !RGB_NATIVE

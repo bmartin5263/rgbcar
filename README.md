@@ -11,43 +11,62 @@ Features:
 ## Example
 
 ```c++
-#include "VehicleApplication.h"
-#include "CANBackend.h"
+#include <array>
+
 #include "LEDStrip.h"
+#include "VehicleApplication.h"
+#if !RGB_NATIVE
+#include "MCP2515Driver.h"
+#endif
 
 using namespace rgb;
 using namespace rgb::car;
 
-#if RGB_NATIVE
-#include "MockBackend.h"
-inline auto& backend = MockBackend::Instance();
-#else
-#include "CANBackend.h"
-inline auto ecus = std::array {
-    CANEcu{0x7E0}
-};
-inline auto parameters = std::array {
-    CANParameter::Rpm(),
-    CANParameter::Speed(),
-    CANParameter::CoolantTemperature(),
-    CANParameter::FuelLevel(),
-    CANParameter::ThrottlePosition(),
-  };
-inline auto backend = CANBackend{D11, ClockRate::MHZ_8, BaudRate::BAUD_500, ecus, parameters};
-#endif
-
-inline auto ledStrip = LEDStrip<12, D2>{};
+inline auto ledStrip = LEDStrip<12, D2_RGB>{};
 
 class ExampleApplication : public VehicleApplication<> {
 protected:
-  auto configure(Configurer& app) -> void override { app.addPixels(ledStrip); }
-  auto vehicleBackend() -> VehicleBackend& override { return backend; }
+  auto configureVehicleApp(Configurer& app) -> VehicleTaskMode override {
+    app.addPixels(ledStrip);
+    return VehicleTaskMode::AUTO_ADD_VEHICLE_TASK;
+  }
 
-  auto update() -> void override {
+#if !RGB_NATIVE
+  auto vehicleBackend() -> VehicleBackend<>& override {
+    static auto ecus = std::array {
+      CANEcu{0x7E0}
+    };
+    static auto parameters = std::array {
+      CANParameter<>::Rpm()
+    };
+    static auto driver = MCP2515Driver{PinNumber{A0}, ClockRate::MHZ_8};
+    static auto backend = CANBackend<>{driver, BaudRate::BAUD_500, ecus, parameters};
+    return backend;
+  }
+#endif
+
+  auto postDraw() -> void override {
     ledStrip.fill(Color::GREEN().lerpClamp(Color::RED(), vehicle.rpm() / 5000.f));
   }
 };
+
+auto app = ExampleApplication{};
+
+auto setup() -> void {
+  app.setup();
+}
+
+auto loop() -> void {
+  app.loop();
+}
 ```
+
+`configureVehicleApp` returns a `VehicleTaskMode`, which controls who runs the backend:
+
+- `AUTO_ADD_VEHICLE_TASK` - `VehicleApplication` adds a background task that connects and updates the backend
+- `MANUALLY_ADDING_VEHICLE_TASK` - no task is added, so your application is responsible for adding one
+
+`RGB_NATIVE` builds ignore this value and always run the vehicle control panel.
 
 ## Vehicle Template
 
@@ -83,7 +102,7 @@ The `ELMParameter` constructor takes the following parameters:
 
 | Parameter                                | Usage                                                  |
 |------------------------------------------|--------------------------------------------------------|
-| `u8 pid`                                 | OBD-II Mode 1 SAE J1979 PID                            |
+| `PID pid`                                | OBD-II Mode 1 SAE J1979 PID                            |
 | `VehicleSetter<Vehicle> vehicleSetter{}` | Function that sets the result to the vehicle interface |
 
 ### CANBackend
@@ -92,21 +111,25 @@ The `CANBackend` constructor takes the following parameters:
 
 | Parameter             | Usage                                      |
 |-----------------------|--------------------------------------------|
-| `PinNumber pinNumber` | SPI CS Pin connected to MCP2515            |
-| `ClockRate clockRate` | MCP2515 clock rate                         |
+| `CANDriver& driver`   | Driver for the CAN hardware                |
 | `BaudRate baudRate`   | CAN Bus BAUD Rate                          |
 | `span<CANEcu> ecus`   | ECU ids to monitor                         |
 | `span<CANParameter>`  | Configuration of what paramters to monitor |
+
+Two drivers are provided:
+
+- `MCP2515Driver{PinNumber csPin, ClockRate clockRate}` - an MCP2515 connected over SPI
+- `TwaiDriver{PinNumber txPin, PinNumber rxPin}` - the ESP32's built-in TWAI controller with a CAN transceiver
 
 The `CANParameter` constructor takes the following parameters:
 
 | Parameter                                     | Usage                                                               |
 |-----------------------------------------------|---------------------------------------------------------------------|
 | `CANRequestMessage message`                   | The CAN Message template for the request                            |
-| `Function<u32(const DataBuffer&)> dataMapper` | Function that converts the data buffer's result into a 32 bit value |
+| `Function<i32(const DataBuffer&)> dataMapper` | Function that converts the data buffer's result into a 32 bit value |
 | `VehicleSetter<Vehicle> vehicleSetter{}`      | Function that sets the result to the vehicle interface              |
 | `Duration frequency`                          | How often to query for this paramter                                |
-| `u8 priority`                                 | Priority for MCP2515                                                |
+| `u8 priority`                                 | Send priority                                                       |
 
 The `CANRequestMessage` constructor takes the following parameters:
 

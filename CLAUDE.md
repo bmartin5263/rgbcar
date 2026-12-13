@@ -24,7 +24,7 @@
   - Use them as reference when asked 
   - For example: When asked "Create logging subsystem" then `/templates/subsystem` will be your starting point for class and file structure
 - `#include "SourceHeader.h"` for headers in this codebase, `#include <VendorHeader.h>` for external and system header files
-- Comments should not state the obvious, or refer to historical fixes.
+- Comments should not state the obvious, restate implementation details, or explain a change or bug fix (current or historical). That belongs in the commit message.
 - Follow the Rule of 5
   - Meaning, if any 1 of the 5 compiler generated functions are overridden/defaulted, the rest should be declared
 
@@ -35,3 +35,9 @@
 ## Testing
 
 - use `constexpr` over `const`
+
+## Bug Tracking
+
+- Maintain `BUGS.md` at the repo root, updating it whenever a bug is accepted, updated, or eliminated
+- Create it if it does not exist
+- Keep it tracked in git

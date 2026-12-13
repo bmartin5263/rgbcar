@@ -83,8 +83,8 @@ private:
 
 class CANApplication : public VehicleApplication<VehicleEvents, MyVehicle> {
 protected:
-  auto configureVehicleApp(Configurer& app) -> bool override {
-    return true;
+  auto configureVehicleApp(Configurer& app) -> VehicleTaskMode override {
+    return VehicleTaskMode::AUTO_ADD_VEHICLE_TASK;
   }
 
 #if !RGB_NATIVE
