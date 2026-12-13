@@ -20,7 +20,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "bdon/rgblib": "0.0.143",
+    "bdon/rgblib": "0.0.145",
     "mh-tobi/MCP2515": "2.0.1",
     "SD": "*"
   },
