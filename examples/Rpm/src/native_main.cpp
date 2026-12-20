@@ -9,7 +9,6 @@
 auto main() -> int {
   auto app = RpmApplication{};
   app.run();
-  return 0;
 }
 
 #endif // RGB_NATIVE

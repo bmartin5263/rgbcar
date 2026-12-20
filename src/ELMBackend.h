@@ -43,7 +43,7 @@ private:
   PinNumber mTx;
   bool mConnected;
 
-  auto readPID(byte pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool;
+  auto readPID(PID pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool;
 };
 
 
@@ -111,11 +111,11 @@ auto ELMBackend<Vehicle>::disconnect(Vehicle& vehicle) -> void {
 }
 
 template <typename Vehicle>
-auto ELMBackend<Vehicle>::readPID(byte pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool {
+auto ELMBackend<Vehicle>::readPID(PID pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool {
   auto& obd = *mObdHandle;
   ASSERT(obd.getState() == OBD_CONNECTED, "OBD not connected");
 
-  if (int value; obd.readPID(pid, value, READ_TIMEOUT_MS)) {
+  if (int value; obd.readPID(static_cast<byte>(pid), value, READ_TIMEOUT_MS)) {
     mLastResponse = Clock::Now();
     vehicleSetter(value, vehicle);
     return true;

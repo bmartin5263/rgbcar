@@ -4,8 +4,8 @@
 
 #if RGB_NATIVE
 
-#include "../examples/Rpm/src/RpmApplication.h"
-auto app = RpmApplication{};
+#include "../examples/ELM/src/ELMApplication.h"
+auto app = ELMApplication{};
 
 auto main() -> int {
   app.run();

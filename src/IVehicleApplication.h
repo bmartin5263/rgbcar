@@ -10,7 +10,7 @@
 namespace rgb::car {
 class IVehicleApplication {
 public:
-  static IVehicleApplication* instance;
+  static inline IVehicleApplication* instance = nullptr;
   virtual auto publishVehicleEvent(const VehicleEvents& event) -> void = 0;
 
   template<typename T>

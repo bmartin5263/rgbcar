@@ -4,8 +4,8 @@
 
 #if RGB_ARDUINO_ESP32
 
-#include "../examples/CAN/src/CANApplication.h"
-auto app = CANApplication{};
+#include "../examples/ELM/src/ELMApplication.h"
+auto app = ELMApplication{};
 
 auto setup() -> void {
   app.setup();

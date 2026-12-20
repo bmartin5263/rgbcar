@@ -188,7 +188,7 @@ protected:
 #if !RGB_NATIVE
       static_cast<CANBackend<MyVehicle>&>(vehicleBackend()).logInformation();
 #endif
-      vehicle.logInformation();
+      vehicle().logInformation();
     }
   }
 };

@@ -50,8 +50,8 @@ protected:
 
   auto postDraw() -> void override {
     if (connected) {
-      grid.fill(Color::GREEN().lerpClamp(Color::RED(), vehicle.rpm() / 9999.f));
-      strip.fill(Color::GREEN().lerpClamp(Color::RED(), vehicle.rpm() / 9999.f));
+      grid.fill(Color::GREEN().lerpClamp(Color::RED(), vehicle().rpm() / 9999.f));
+      strip.fill(Color::GREEN().lerpClamp(Color::RED(), vehicle().rpm() / 9999.f));
     }
     else {
       grid.fill(Color::RED());

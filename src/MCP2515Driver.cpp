@@ -31,12 +31,6 @@ auto MCP2515Driver::connect(BaudRate baudRate) -> bool {
     return false;
   }
 
-  mMcp2515.changeBaudRate(static_cast<uint32_t>(BaudRate::BAUD_100)); // Prime the system for the next change (bug in MCP2515 lib)
-  if (!mMcp2515.changeBaudRate(static_cast<uint32_t>(baudRate))) {
-    mMcp2515.deinit();
-    return false;
-  }
-
   mMcp2515.setMask(0, 0x7FF << 18);
   mMcp2515.setFilter(0, 0x7E8, false);
   mMcp2515.setFilter(1, 0x728, false);

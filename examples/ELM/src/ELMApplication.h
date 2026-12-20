@@ -34,7 +34,7 @@ protected:
 
   auto update() -> void override {
     if (static auto lastLoggedDataAt = Timestamp{}; Every(Duration::Seconds(1), lastLoggedDataAt)) {
-      vehicle.logInformation();
+      vehicle().logInformation();
     }
   }
 };

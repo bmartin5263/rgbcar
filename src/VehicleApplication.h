@@ -48,12 +48,15 @@ public:
 protected:
   using UserApplication<EventVariantT>::mEventMap;
 
-  Vehicle vehicle{};
 #if RGB_NATIVE
   VehicleControlPanel controlPanel;
 #endif
 
   virtual auto configureVehicleApp(Configurer& app) -> VehicleTaskMode = 0;
+  virtual auto vehicle() -> Vehicle& {
+    static auto instance = Vehicle{};
+    return instance;
+  }
 
   auto initialize() -> void override;
 
@@ -76,20 +79,21 @@ private:
 
     const auto vehicleTaskMode = configureVehicleApp(app);
 #if RGB_NATIVE
-    app.addBackgroundTask([this] {
-      controlPanel.update(vehicle);
-    });
+    // app.addBackgroundTask([this] {
+    //   controlPanel.update(vehicle());
+    // });
 #else
     if (vehicleTaskMode == VehicleTaskMode::AUTO_ADD_VEHICLE_TASK) {
       app.addBackgroundTask([this] {
-      auto& backend = vehicleBackend();
-      if (!backend.isConnected()) {
-        backend.connect(vehicle);
-      }
-      else {
-        backend.update(vehicle);
-      }
-    });
+        auto& backend = vehicleBackend();
+        auto& car = vehicle();
+        if (!backend.isConnected()) {
+          backend.connect(car);
+        }
+        else {
+          backend.update(car);
+        }
+      });
     }
 #endif
   }
@@ -111,15 +115,16 @@ auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const Vehic
 
 template<typename EventVariantT, typename Vehicle>
 void VehicleApplication<EventVariantT, Vehicle>::initialize() {
+  UserApplication<EventVariantT>::initialize();
   Debug::SetBlinker(BlinkerColor::GREEN, [this] {
-    return vehicle.isConnected();
+    return vehicle().isConnected();
   });
 }
 
 #if RGB_NATIVE
 template<typename EventVariantT, typename Vehicle>
 auto VehicleApplication<EventVariantT, Vehicle>::update() -> void {
-  controlPanel.update(vehicle);
+  controlPanel.update(vehicle());
 }
 #endif
 

@@ -38,6 +38,8 @@
 
 ## Bug Tracking
 
-- Maintain `BUGS.md` at the repo root, updating it whenever a bug is accepted, updated, or eliminated
+- `BUGS.md` at the repo root is a list of active bugs only
+- Add a bug when it is accepted and update its entry as it changes
+- Remove a bug once it is eliminated, leaving no record of it in the file
 - Create it if it does not exist
 - Keep it tracked in git

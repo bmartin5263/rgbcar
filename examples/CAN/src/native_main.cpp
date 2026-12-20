@@ -9,7 +9,6 @@
 auto main() -> int {
   auto app = CANApplication{};
   app.run();
-  return 0;
 }
 
 #endif // RGB_NATIVE

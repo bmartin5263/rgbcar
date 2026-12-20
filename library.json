@@ -19,11 +19,11 @@
     }
   ],
   "license": "MIT",
-  "dependencies": {
-    "bdon/rgblib": "0.0.145",
-    "mh-tobi/MCP2515": "2.0.1",
-    "SD": "*"
-  },
+  "dependencies": [
+    { "owner": "bdon", "name": "rgblib", "version": "0.0.146" },
+    { "name": "MCP2515", "version": "https://github.com/bmartin5263/MCP2515.git#v2.0.3" },
+    { "name": "SD", "version": "*" }
+  ],
   "frameworks": "*",
   "platforms": "*",
   "examples": [

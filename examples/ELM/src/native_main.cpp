@@ -4,12 +4,11 @@
 
 #if RGB_NATIVE
 
-#include "CANApplication.h"
+#include "ELMApplication.h"
 
 auto main() -> int {
-  auto app = CANApplication{};
+  auto app = ELMApplication{};
   app.run();
-  return 0;
 }
 
 #endif // RGB_NATIVE
