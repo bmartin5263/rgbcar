@@ -11,31 +11,31 @@
 
 namespace rgb::car {
 
-auto VehicleImpl::rpm() const -> revs_per_minute {
+auto Vehicle::rpm() const -> revs_per_minute {
   return mRpm;
 }
 
-auto VehicleImpl::speed() const -> kph {
+auto Vehicle::speed() const -> kph {
   return mSpeed;
 }
 
-auto VehicleImpl::coolantTemp() const -> celsius {
+auto Vehicle::coolantTemp() const -> celsius {
   return mCoolantTemp;
 }
 
-auto VehicleImpl::fuelLevel() const -> percent {
+auto Vehicle::fuelLevel() const -> percent {
   return mFuelLevel;
 }
 
-auto VehicleImpl::throttlePosition() const -> percent {
+auto Vehicle::throttlePosition() const -> percent {
   return mThrottlePosition;
 }
 
-auto VehicleImpl::isConnected() const -> bool {
+auto Vehicle::isConnected() const -> bool {
   return mConnected;
 }
 
-auto VehicleImpl::logInformation() const -> void {
+auto Vehicle::logInformation() const -> void {
   static constexpr auto BoolToString = [](bool value) -> const char* { return value ? "true" : "false"; };
 
   log::printMessage("%-22s | %s", "Parameter", "Value");
@@ -48,28 +48,35 @@ auto VehicleImpl::logInformation() const -> void {
   log::printMessage("%-22s | %s", "Connected", BoolToString(isConnected()));
 }
 
-auto VehicleImpl::setRpm(revs_per_minute value) -> void {
+auto Vehicle::setRpm(revs_per_minute value) -> void {
   mRpm = value;
 }
 
-auto VehicleImpl::setSpeed(kph value) -> void {
+auto Vehicle::setSpeed(kph value) -> void {
   mSpeed = value;
 }
 
-auto VehicleImpl::setCoolantTemp(celsius value) -> void {
+auto Vehicle::setCoolantTemp(celsius value) -> void {
   mCoolantTemp = value;
 }
 
-auto VehicleImpl::setFuelLevel(percent value) -> void {
+auto Vehicle::setFuelLevel(percent value) -> void {
   mFuelLevel = value;
 }
 
-auto VehicleImpl::setThrottlePosition(percent value) -> void {
+auto Vehicle::setThrottlePosition(percent value) -> void {
   mThrottlePosition = value;
 }
 
-auto VehicleImpl::setConnected(bool value) -> void {
-  mConnected = value;
+auto Vehicle::setConnected(bool value) -> void {
+  if (auto prev = mConnected.exchange(value); prev != value) {
+    if (value) {
+      IVehicleApplication::PublishVehicleEvent(VehicleConnected{});
+    }
+    else {
+      IVehicleApplication::PublishVehicleEvent(VehicleDisconnected{});
+    }
+  }
 }
 
 }

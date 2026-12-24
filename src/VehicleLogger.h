@@ -11,6 +11,7 @@
 #include "Clock.h"
 #include <SD.h>
 #include <array>
+#include <Pin.h>
 
 
 namespace rgb::car {
@@ -29,8 +30,10 @@ public:
   static constexpr auto BUFFER_CAPACITY = SECONDS_BETWEEN_FLUSHES * UPDATES_PER_SECOND;
   static constexpr auto FLUSH_INTERVAL = Duration::Seconds(SECONDS_BETWEEN_FLUSHES);
 
+  explicit VehicleLogger(Pin pin): mPin(pin) {}
+
   auto start() -> bool;
-  auto isStarted() -> bool;
+  auto isStarted() const -> bool;
   auto record(const VehicleData& data) -> void;
   auto flush() -> void;
   auto stop() -> void;
@@ -43,6 +46,7 @@ private:
   size_t mCount{0};
   Timestamp mLastFlush{};
   File mFile{};
+  Pin mPin;
   bool started{};
 };
 

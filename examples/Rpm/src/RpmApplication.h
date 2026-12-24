@@ -42,7 +42,7 @@ protected:
     static auto parameters = std::array {
       CANParameter<>::Rpm()
     };
-    static auto driver = MCP2515Driver{PinNumber{A0}, ClockRate::MHZ_8};
+    static auto driver = MCP2515Driver{rgb::Pin{A0}, ClockRate::MHZ_8};
     static auto backend = CANBackend<>{driver, BaudRate::BAUD_500, ecus, parameters};
     return backend;
   }

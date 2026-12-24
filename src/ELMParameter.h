@@ -19,7 +19,7 @@ class Vehicle;
 template <typename Vehicle>
 using VehicleSetter = std::function<void(i32, Vehicle&)>;
 
-template <typename Vehicle = VehicleImpl>
+template <typename Vehicle = Vehicle>
 struct ELMParameter {
   PID pid{};
   VehicleSetter<Vehicle> vehicleSetter{};

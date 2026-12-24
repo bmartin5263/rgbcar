@@ -319,7 +319,7 @@ auto VehicleControlPanel::drawMultiSegmentedControl(const MultiSegmentedControl&
   }
 }
 
-auto VehicleControlPanel::syncFromVehicle(const VehicleImpl& vehicle) -> void {
+auto VehicleControlPanel::syncFromVehicle(const Vehicle& vehicle) -> void {
   mRpmSlider.value = static_cast<float>(vehicle.rpm());
   mSpeedSlider.value = static_cast<float>(ToMph(vehicle.speed()));
   mCoolantSlider.value = CToF(vehicle.coolantTemp());
@@ -338,7 +338,7 @@ auto VehicleControlPanel::syncFromVehicle(const VehicleImpl& vehicle) -> void {
   // mInfoSelectSegmented.selected[1] = vehicle.isSelectButtonPressed();
 }
 
-auto VehicleControlPanel::applyToVehicle(VehicleImpl& vehicle) const -> void {
+auto VehicleControlPanel::applyToVehicle(Vehicle& vehicle) const -> void {
   vehicle.setRpm(static_cast<revs_per_minute>(mRpmSlider.value));
   vehicle.setSpeed(ToKph(static_cast<mph>(mSpeedSlider.value)));
   vehicle.setCoolantTemp((mCoolantSlider.value - 32.f) * 5.f / 9.f);
@@ -362,7 +362,7 @@ auto VehicleControlPanel::applyToVehicle(VehicleImpl& vehicle) const -> void {
   // vehicle.setSelectButtonPressed(mInfoSelectSegmented.selected[1]);
 }
 
-auto VehicleControlPanel::update(VehicleImpl& vehicle) -> void {
+auto VehicleControlPanel::update(Vehicle& vehicle) -> void {
   ensureWindow();
   syncFromVehicle(vehicle);
   handleInput();

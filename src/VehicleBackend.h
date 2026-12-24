@@ -8,7 +8,7 @@
 #include "Vehicle.h"
 
 namespace rgb::car {
-template <typename Vehicle = VehicleImpl>
+template <typename Vehicle = Vehicle>
 class VehicleBackend {
 public:
   VehicleBackend() = default;

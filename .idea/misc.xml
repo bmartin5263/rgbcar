@@ -3,6 +3,9 @@
   <component name="CidrRootsConfiguration">
     <excludeRoots>
       <file path="$PROJECT_DIR$/.pio/libdeps" />
+      <file path="$PROJECT_DIR$/examples/CAN/.pio" />
+      <file path="$PROJECT_DIR$/examples/ELM/.pio" />
+      <file path="$PROJECT_DIR$/examples/Rpm/.pio" />
     </excludeRoots>
   </component>
   <component name="ExternalStorageConfigurationManager" enabled="true" />

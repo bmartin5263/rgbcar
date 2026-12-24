@@ -39,7 +39,7 @@ protected:
     static auto parameters = std::array {
       CANParameter<>::Rpm()
     };
-    static auto driver = MCP2515Driver{PinNumber{A0}, ClockRate::MHZ_8};
+    static auto driver = MCP2515Driver{Pin{A0}, ClockRate::MHZ_8};
     static auto backend = CANBackend<>{driver, BaudRate::BAUD_500, ecus, parameters};
     return backend;
   }
@@ -71,7 +71,7 @@ auto loop() -> void {
 ## Vehicle Template
 
 `VehicleApplication<>` takes in as its 2nd parameter the `Vehicle` implementation that the backend writes its results to.
-This is defaulted to `VehicleImpl`, which uses atomics for its parameters.
+This is defaulted to `Vehicle`, which uses atomics for its parameters.
 If a parameter you want is not defined here, you can replace it with another class that provides the methods you need.
 
 ## Vehicle Backend
@@ -85,7 +85,7 @@ The choice of backend affects how you connect the controller to the car and how 
 These are "selected" by overriding `auto vehicleBackend() -> VehicleBackend<>&` in `VehicleApplication`.
 If `RGB_NATIVE` is enabled, this is not needed since a `MockBackend` will automatically be used.
 
-Like `VehicleApplication<>`, `VehicleBackend<>` is also templated by the Vehicle implementation which defaults to `VehicleImpl`.
+Like `VehicleApplication<>`, `VehicleBackend<>` is also templated by the Vehicle implementation which defaults to `Vehicle`.
 The parameters of the backend are templated as well. Those will be omitted below for readability.
 
 ### ELMBackend
@@ -94,8 +94,8 @@ The `ELMBackend` constructor takes the following parameters:
 
 | Parameter            | Usage                                      |
 |----------------------|--------------------------------------------|
-| `PinNumber rx`       | Controller RX pin                          |
-| `PinNumber tx`       | Controller TX pin                          |
+| `Pin rx`       | Controller RX pin                          |
+| `Pin tx`       | Controller TX pin                          |
 | `span<ELMParameter>` | Configuration of what paramters to monitor |
 
 The `ELMParameter` constructor takes the following parameters:
@@ -118,8 +118,8 @@ The `CANBackend` constructor takes the following parameters:
 
 Two drivers are provided:
 
-- `MCP2515Driver{PinNumber csPin, ClockRate clockRate}` - an MCP2515 connected over SPI
-- `TwaiDriver{PinNumber txPin, PinNumber rxPin}` - the ESP32's built-in TWAI controller with a CAN transceiver
+- `MCP2515Driver{Pin csPin, ClockRate clockRate}` - an MCP2515 connected over SPI
+- `TwaiDriver{Pin txPin, Pin rxPin}` - the ESP32's built-in TWAI controller with a CAN transceiver
 
 The `CANParameter` constructor takes the following parameters:
 

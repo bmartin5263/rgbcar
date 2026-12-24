@@ -14,7 +14,7 @@
 namespace rgb::car {
 class TwaiDriver : public CANDriver {
 public:
-  TwaiDriver(PinNumber txPin, PinNumber rxPin)
+  TwaiDriver(Pin txPin, Pin rxPin)
     : mTxPin(txPin),
       mRxPin(rxPin) {
   }
@@ -27,8 +27,8 @@ public:
   auto receive(ResponseMessage& response) -> bool override;
 
 private:
-  PinNumber mTxPin;
-  PinNumber mRxPin;
+  Pin mTxPin;
+  Pin mRxPin;
   bool mDriverInstalled{};
   bool mConnected{};
 };

@@ -10,7 +10,7 @@
 
 namespace rgb::car {
 
-class VehicleImpl {
+class Vehicle {
 public:
   template<class T>
   using atomic = std::atomic<T>;
@@ -34,13 +34,13 @@ public:
   auto setThrottlePosition(percent value) -> void;
   auto setConnected(bool value) -> void;
 
-  VehicleImpl() = default;
-  virtual ~VehicleImpl() = default;
+  Vehicle() = default;
+  virtual ~Vehicle() = default;
 
-  VehicleImpl(const VehicleImpl& rhs) = delete;
-  VehicleImpl(VehicleImpl&& rhs) noexcept = delete;
-  VehicleImpl& operator=(const VehicleImpl& rhs) = delete;
-  VehicleImpl& operator=(VehicleImpl&& rhs) noexcept = delete;
+  Vehicle(const Vehicle& rhs) = delete;
+  Vehicle(Vehicle&& rhs) noexcept = delete;
+  Vehicle& operator=(const Vehicle& rhs) = delete;
+  Vehicle& operator=(Vehicle&& rhs) noexcept = delete;
 private:
   atomic<revs_per_minute> mRpm{};
   atomic<kph> mSpeed{};

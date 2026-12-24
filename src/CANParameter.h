@@ -14,7 +14,7 @@ namespace rgb::car {
 template <typename Vehicle>
 using VehicleSetter = std::function<void(i32, Vehicle&)>;
 
-template <typename Vehicle = VehicleImpl>
+template <typename Vehicle = Vehicle>
 struct CANParameter {
   CANRequestMessage message{};
   Function<i32(const DataBuffer&)> dataMapper{};

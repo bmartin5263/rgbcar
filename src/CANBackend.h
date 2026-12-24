@@ -21,7 +21,7 @@
 
 namespace rgb::car {
 
-template <typename Vehicle = VehicleImpl>
+template <typename Vehicle = Vehicle>
 class CANBackend : public VehicleBackend<Vehicle> {
 public:
 

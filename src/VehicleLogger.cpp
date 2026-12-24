@@ -21,7 +21,7 @@ auto VehicleLogger::start() -> bool {
     return false;
   }
 
-  if (!SD.begin(SPI::CSPin().value)) {
+  if (!SD.begin(mPin.value)) {
     ERROR("SD card initialization failed");
     return false;
   }
@@ -39,7 +39,7 @@ auto VehicleLogger::start() -> bool {
   return true;
 }
 
-auto VehicleLogger::isStarted() -> bool {
+auto VehicleLogger::isStarted() const -> bool {
   return started;
 }
 

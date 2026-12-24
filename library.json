@@ -20,7 +20,7 @@
   ],
   "license": "MIT",
   "dependencies": [
-    { "owner": "bdon", "name": "rgblib", "version": "0.0.147" },
+    { "owner": "bdon", "name": "rgblib", "version": "0.0.148" },
     { "name": "MCP2515", "version": "https://github.com/bmartin5263/MCP2515.git#v2.0.3" },
     { "name": "SD", "version": "*" }
   ],

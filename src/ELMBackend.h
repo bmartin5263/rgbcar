@@ -7,7 +7,6 @@
 
 #if !RGB_NATIVE
 
-#include <Handle.h>
 #include <span.hpp>
 #include <Pin.h>
 #include <Clock.h>
@@ -19,14 +18,14 @@
 
 namespace rgb::car {
 
-template <typename Vehicle = VehicleImpl>
+template <typename Vehicle = Vehicle>
 class ELMBackend : public VehicleBackend<Vehicle> {
 public:
   static constexpr auto DISCONNECT_TIMEOUT = Duration::Milliseconds(100);
   static constexpr auto READ_TIMEOUT_MS = 25;
 
-  ELMBackend(PinNumber rx, PinNumber tx, tcb::span<ELMParameter<Vehicle>> properties)
-    : mObdHandle{{}}, mProperties(properties), mLastResponse{}, mLastUpdate{}, mRx(rx), mTx(tx), mConnected(false) {
+  ELMBackend(Pin rx, Pin tx, tcb::span<ELMParameter<Vehicle>> properties)
+    : mProperties(properties), mRx(rx), mTx(tx), mConnected(false) {
   }
 
   auto connect(Vehicle& vehicle) -> bool override;
@@ -35,12 +34,12 @@ public:
   auto disconnect(Vehicle& vehicle) -> void;
 
 private:
-  Handle<COBD, OBDDestroyer> mObdHandle;
+  COBD mObd{};
   tcb::span<ELMParameter<Vehicle>> mProperties;
-  Timestamp mLastResponse;
-  Timestamp mLastUpdate;
-  PinNumber mRx;
-  PinNumber mTx;
+  Timestamp mLastResponse{};
+  Timestamp mLastUpdate{};
+  Pin mRx;
+  Pin mTx;
   bool mConnected;
 
   auto readPID(PID pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool;
@@ -49,7 +48,7 @@ private:
 
 template <typename Vehicle>
 auto ELMBackend<Vehicle>::connect(Vehicle& vehicle) -> bool {
-  if (mObdHandle->getState() == OBD_CONNECTED) {
+  if (mObd.getState() == OBD_CONNECTED) {
     INFO("Vehicle already connected");
     mConnected = true;
     return true;
@@ -57,18 +56,17 @@ auto ELMBackend<Vehicle>::connect(Vehicle& vehicle) -> bool {
 
   TRACE("Connecting");
 
-  mObdHandle.reset({});
   mConnected = false;
 
   auto rx = mRx.to<i8>();
   auto tx = mTx.to<i8>();
 
-  if (!mObdHandle->begin(rx, tx)) {
+  if (!mObd.begin(rx, tx)) {
     ERROR("ELMBackend begin() failed with Pins RX=%i, TX=%i", rx, tx);
     return false;
   }
 
-  if (!mObdHandle->init()) {
+  if (!mObd.init()) {
     ERROR("ELMBackend init() failed with Pins RX=%i, TX=%i", rx, tx);
     return false;
   }
@@ -104,7 +102,7 @@ auto ELMBackend<Vehicle>::update(Vehicle& vehicle) -> void {
 
 template <typename Vehicle>
 auto ELMBackend<Vehicle>::disconnect(Vehicle& vehicle) -> void {
-  mObdHandle.reset({});
+  mObd = {};
   mConnected = false;
   vehicle.setConnected(false);
   INFO("ELMBackend Disconnected");
@@ -112,10 +110,9 @@ auto ELMBackend<Vehicle>::disconnect(Vehicle& vehicle) -> void {
 
 template <typename Vehicle>
 auto ELMBackend<Vehicle>::readPID(PID pid, Vehicle& vehicle, const VehicleSetter<Vehicle>& vehicleSetter) -> bool {
-  auto& obd = *mObdHandle;
-  ASSERT(obd.getState() == OBD_CONNECTED, "OBD not connected");
+  ASSERT(mObd.getState() == OBD_CONNECTED, "OBD not connected");
 
-  if (int value; obd.readPID(static_cast<byte>(pid), value, READ_TIMEOUT_MS)) {
+  if (int value; mObd.readPID(static_cast<byte>(pid), value, READ_TIMEOUT_MS)) {
     mLastResponse = Clock::Now();
     vehicleSetter(value, vehicle);
     return true;

@@ -5,6 +5,7 @@
 #if !RGB_NATIVE
 
 #include "MCP2515Driver.h"
+#include "Log.h"
 
 namespace rgb::car {
 

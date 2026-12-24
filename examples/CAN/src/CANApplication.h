@@ -20,10 +20,10 @@ using namespace rgb::car;
 enum class GearPosition {
   P, R, N, D, L
 };
-struct GearPositionChanged : BaseEvent {};
-struct GearNumberChanged : BaseEvent {};
-struct BrakePressed : BaseEvent {};
-struct BrakeReleased : BaseEvent {};
+struct GearPositionChanged {};
+struct GearNumberChanged {};
+struct BrakePressed {};
+struct BrakeReleased {};
 
 using CANAppEvents = VehicleEvent<
   GearPositionChanged,
@@ -33,7 +33,7 @@ using CANAppEvents = VehicleEvent<
 >;
 using CANApp = VehicleApplication<CANAppEvents>;
 
-class MyVehicle : public VehicleImpl {
+class MyVehicle : public Vehicle {
 public:
   auto gearNumber() const -> u8 { return mGearNumber; }
   auto gearPosition() const -> GearPosition { return mGearPosition; }
@@ -46,14 +46,14 @@ public:
 
   auto setGearNumber(u8 value) -> void {
     if (auto prev = mGearNumber.exchange(value); prev != value) {
-      CANApp::PublishEvent(GearNumberChanged{{ Clock::Now() }});
+      CANApp::PublishEvent(GearNumberChanged{});
     }
   }
 
   auto setGearPosition(GearPosition value) -> void {
     if (auto prev = mGearPosition.exchange(value); prev != value) {
       INFO("Gear Position Changed");
-      CANApp::PublishEvent(GearPositionChanged{{ Clock::Now() }});
+      CANApp::PublishEvent(GearPositionChanged{});
     }
   }
 
@@ -61,11 +61,11 @@ public:
     if (auto prev = mBrakeApplied.exchange(value); prev != value) {
       if (value) {
         INFO("Brake Pressed");
-        CANApp::PublishEvent(BrakePressed{{ Clock::Now() }});
+        CANApp::PublishEvent(BrakePressed{});
       }
       else {
         INFO("Brake Released");
-        CANApp::PublishEvent(BrakeReleased{{ Clock::Now() }});
+        CANApp::PublishEvent(BrakeReleased{});
       }
     }
   }
@@ -176,8 +176,8 @@ protected:
         .priority = 2
       },
     };
-    // static auto driver = MCP2515Driver{PinNumber{D11}, ClockRate::MHZ_8};
-    static auto driver = TwaiDriver{PinNumber{D11}, PinNumber{D12}};
+    // static auto driver = MCP2515Driver{Pin{D11}, ClockRate::MHZ_8};
+    static auto driver = TwaiDriver{rgb::Pin{D11}, rgb::Pin{D12}};
     static auto backend = CANBackend<MyVehicle>{driver, BaudRate::BAUD_500, ecus, parameters};
     return backend;
   }

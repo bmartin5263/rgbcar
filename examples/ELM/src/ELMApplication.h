@@ -27,7 +27,7 @@ protected:
       ELMParameter<>::FuelLevel(),
       ELMParameter<>::ThrottlePosition(),
     };
-    static auto backend = ELMBackend<>{PinNumber{RX}, PinNumber{TX}, parameters};
+    static auto backend = ELMBackend<>{rgb::Pin{RX}, rgb::Pin{TX}, parameters};
     return backend;
   }
 #endif

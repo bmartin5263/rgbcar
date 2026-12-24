@@ -9,8 +9,8 @@
 #include <SystemEvents.h>
 
 namespace rgb::car {
-struct VehicleConnected : BaseEvent {};
-struct VehicleDisconnected : BaseEvent {};
+struct VehicleConnected {};
+struct VehicleDisconnected {};
 
 using VehicleEvents = Event<
   VehicleConnected,

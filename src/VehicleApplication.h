@@ -34,7 +34,7 @@ enum class VehicleTaskMode {
   MANUALLY_ADDING_VEHICLE_TASK
 };
 
-template<typename EventVariantT = VehicleEvents, typename Vehicle = VehicleImpl>
+template<typename EventVariantT = VehicleEvents, typename VehicleT = Vehicle>
 class VehicleApplication : public UserApplication<EventVariantT>, public IVehicleApplication {
 
 public:
@@ -53,16 +53,16 @@ protected:
 #endif
 
   virtual auto configureVehicleApp(Configurer& app) -> VehicleTaskMode = 0;
-  virtual auto vehicle() -> Vehicle& {
-    static auto instance = Vehicle{};
+  virtual auto vehicle() -> VehicleT& {
+    static auto instance = VehicleT{};
     return instance;
   }
 
-  auto initialize() -> void override;
+  auto start() -> void override;
 
 #if RGB_NATIVE
-  virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& {
-    static auto backend = MockBackend<Vehicle>{};
+  virtual auto vehicleBackend() -> VehicleBackend<VehicleT>& {
+    static auto backend = MockBackend<VehicleT>{};
     return backend;
   }
 
@@ -70,7 +70,7 @@ protected:
   // must call VehicleApplication::update() themselves to keep it running.
   auto update() -> void override;
 #else
-  virtual auto vehicleBackend() -> VehicleBackend<Vehicle>& = 0;
+  virtual auto vehicleBackend() -> VehicleBackend<VehicleT>& = 0;
 #endif
 
 private:
@@ -100,8 +100,8 @@ private:
 
 };
 
-template<typename EventVariantT, typename Vehicle>
-auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const VehicleEvents& vehicleEvent) -> void {
+template<typename EventVariantT, typename VehicleT>
+auto VehicleApplication<EventVariantT, VehicleT>::publishVehicleEvent(const VehicleEvents& vehicleEvent) -> void {
   auto event = std::visit([](auto&& e) {
     return AnyEvent{e};
   }, vehicleEvent);
@@ -113,17 +113,17 @@ auto VehicleApplication<EventVariantT, Vehicle>::publishVehicleEvent(const Vehic
   }
 }
 
-template<typename EventVariantT, typename Vehicle>
-void VehicleApplication<EventVariantT, Vehicle>::initialize() {
-  UserApplication<EventVariantT>::initialize();
+template<typename EventVariantT, typename VehicleT>
+void VehicleApplication<EventVariantT, VehicleT>::start() {
+  UserApplication<EventVariantT>::start();
   Debug::SetBlinker(BlinkerColor::GREEN, [this] {
     return vehicle().isConnected();
   });
 }
 
 #if RGB_NATIVE
-template<typename EventVariantT, typename Vehicle>
-auto VehicleApplication<EventVariantT, Vehicle>::update() -> void {
+template<typename EventVariantT, typename VehicleT>
+auto VehicleApplication<EventVariantT, VehicleT>::update() -> void {
   controlPanel.update(vehicle());
 }
 #endif

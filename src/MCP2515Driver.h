@@ -24,7 +24,7 @@ class MCP2515Driver : public CANDriver {
 
 public:
 
-  explicit MCP2515Driver(PinNumber pinNumber, ClockRate clockRate) : mPinNumber{pinNumber}, mClockRate{clockRate} {}
+  explicit MCP2515Driver(Pin pinNumber, ClockRate clockRate) : mPinNumber{pinNumber}, mClockRate{clockRate} {}
   auto disconnect() -> void override { mConnected = false; }
   auto isConnected() const -> bool override { return mConnected; }
 
@@ -35,7 +35,7 @@ public:
 
 private:
   MCP2515 mMcp2515{};
-  PinNumber mPinNumber;
+  Pin mPinNumber;
   ClockRate mClockRate;
   u8 mNextBuffer{};
   bool mConnected{};
